@@ -1,0 +1,189 @@
+/* ChaosOS 11 — Window Chrome, Snap Layouts & Resize Handles */
+
+.window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 280px;
+  min-height: 200px;
+  background: var(--surface);
+  backdrop-filter: blur(var(--glass-blur));
+  border-radius: var(--radius-window);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-window);
+  pointer-events: auto;
+  overflow: hidden;
+  transition: box-shadow 0.16s ease, opacity 0.18s ease, transform 0.18s ease;
+  animation: winOpen 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.window.focused {
+  border-color: rgba(76, 194, 255, 0.4);
+  box-shadow: 0 28px 66px rgba(0, 0, 0, 0.54), 0 0 0 1px rgba(76, 194, 255, 0.28);
+}
+
+.window.minimized {
+  opacity: 0;
+  transform: translateY(28px) scale(0.92);
+  pointer-events: none;
+}
+
+.window.maximized {
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+}
+
+.window.snapping {
+  transition: left 0.18s ease, top 0.18s ease, width 0.18s ease, height 0.18s ease;
+}
+
+@keyframes winOpen {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.win-titlebar {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 12px;
+  background: rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  cursor: grab;
+}
+.win-titlebar:active { cursor: grabbing; }
+
+.win-title-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.win-title-icon svg { width: 16px; height: 16px; display: block; }
+.win-title-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win-controls {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  position: relative;
+}
+
+.win-ctrl {
+  width: 44px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.win-ctrl:hover { background: var(--surface-hover); color: var(--text); }
+.win-ctrl.close:hover { background: #e81123; color: #fff; }
+.win-ctrl svg { width: 13px; height: 13px; }
+
+/* Snap Layouts flyout on maximize hover */
+.snap-layouts {
+  position: absolute;
+  top: 34px;
+  right: 40px;
+  width: 210px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-flyout);
+  display: none;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  z-index: 40;
+}
+.win-controls:has(.win-ctrl.maximize:hover) .snap-layouts,
+.snap-layouts:hover {
+  display: grid;
+}
+
+.snap-box {
+  height: 44px;
+  padding: 3px;
+  border-radius: 5px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  gap: 3px;
+}
+.snap-box button {
+  flex: 1;
+  height: 100%;
+  border-radius: 3px;
+  background: rgba(148, 163, 184, 0.25);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+.snap-box button:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent);
+}
+.snap-box .snap-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.snap-preview {
+  position: fixed;
+  border-radius: var(--radius-md);
+  background: rgba(76, 194, 255, 0.16);
+  border: 2px solid rgba(76, 194, 255, 0.65);
+  pointer-events: none;
+  z-index: 6500;
+  transition: all 0.14s ease;
+}
+
+.win-content {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+}
+
+/* Resize handles */
+.resize-handle {
+  position: absolute;
+  z-index: 25;
+}
+.resize-n { top: -3px; left: 8px; right: 8px; height: 7px; cursor: ns-resize; }
+.resize-s { bottom: -3px; left: 8px; right: 8px; height: 7px; cursor: ns-resize; }
+.resize-e { right: -3px; top: 8px; bottom: 8px; width: 7px; cursor: ew-resize; }
+.resize-w { left: -3px; top: 8px; bottom: 8px; width: 7px; cursor: ew-resize; }
+.resize-ne { top: -3px; right: -3px; width: 12px; height: 12px; cursor: nesw-resize; }
+.resize-nw { top: -3px; left: -3px; width: 12px; height: 12px; cursor: nwse-resize; }
+.resize-se { bottom: -3px; right: -3px; width: 14px; height: 14px; cursor: nwse-resize; }
+.resize-sw { bottom: -3px; left: -3px; width: 12px; height: 12px; cursor: nesw-resize; }
+
+/* Frozen / dramatic overlay inside window */
+.win-freeze-banner {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(2px) grayscale(0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  z-index: 30;
+  text-align: center;
+  padding: 20px;
+}
+.win-freeze-banner p { margin: 0; font-size: 13px; max-width: 300px; }

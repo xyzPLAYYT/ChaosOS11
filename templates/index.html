@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChaosOS 11</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/desktop.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/taskbar.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/windows.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/apps.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chaos.css') }}">
+</head>
+<body>
+  <!-- Animated Abstract Wallpaper Layer -->
+  <div id="wallpaper-layer" class="wallpaper-layer wallpaper-bloom">
+    <canvas id="wallpaper-canvas"></canvas>
+    <div class="wallpaper-glow"></div>
+  </div>
+
+  <!-- Main OS Desktop -->
+  <main id="desktop" class="desktop" aria-label="ChaosOS 11 Desktop">
+    <div id="desktop-icons" class="desktop-icons" role="list"></div>
+    <div id="selection-rect" class="selection-rect hidden"></div>
+    <div id="windows-layer" class="windows-layer"></div>
+  </main>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Start Menu -->
+  <section id="start-menu" class="flyout start-menu hidden" aria-label="Start menu">
+    <div class="start-search-wrap">
+      <span class="start-search-icon" data-icon="search"></span>
+      <input id="start-search" type="text" placeholder="Search for apps, settings, and chaos..." autocomplete="off">
+    </div>
+    <div id="start-content" class="start-content"></div>
+    <footer class="start-footer">
+      <button id="start-user-btn" class="start-user-btn" type="button">
+        <span class="user-avatar">C</span>
+        <span>Chaos User</span>
+      </button>
+      <button id="start-power-btn" class="icon-btn" type="button" title="Power" data-icon="power"></button>
+    </footer>
+    <div id="power-menu" class="power-menu hidden" role="menu">
+      <button type="button" data-power="sleep"><span data-icon="moon"></span> Sleep</button>
+      <button type="button" data-power="restart"><span data-icon="rotate-cw"></span> Restart</button>
+      <button type="button" data-power="shutdown"><span data-icon="power"></span> Shut down</button>
+    </div>
+  </section>
+
+  <!-- Quick Settings Flyout -->
+  <section id="quick-settings" class="flyout quick-settings hidden" aria-label="Quick settings">
+    <div class="qs-grid">
+      <button type="button" class="qs-tile active" data-qs="wifi">
+        <span data-icon="wifi"></span>
+        <small>Wi-Fi</small>
+      </button>
+      <button type="button" class="qs-tile active" data-qs="bluetooth">
+        <span data-icon="bluetooth"></span>
+        <small>Bluetooth</small>
+      </button>
+      <button type="button" class="qs-tile" data-qs="airplane">
+        <span data-icon="plane"></span>
+        <small>Airplane</small>
+      </button>
+      <button type="button" class="qs-tile active" data-qs="theme">
+        <span data-icon="sun-moon"></span>
+        <small>Theme</small>
+      </button>
+      <button type="button" class="qs-tile active" data-qs="chaos">
+        <span data-icon="flame"></span>
+        <small>Chaos</small>
+      </button>
+      <button type="button" class="qs-tile" data-qs="mute">
+        <span data-icon="volume-2"></span>
+        <small>Audio</small>
+      </button>
+    </div>
+    <div class="qs-sliders">
+      <label>
+        <span data-icon="sun"></span>
+        <input id="qs-brightness" type="range" min="45" max="115" value="100">
+      </label>
+      <label>
+        <span data-icon="volume-2"></span>
+        <input id="qs-volume" type="range" min="0" max="100" value="70">
+      </label>
+    </div>
+    <div class="qs-footer">
+      <span class="qs-battery"><span data-icon="battery-charging"></span> 87%</span>
+      <button type="button" class="icon-btn" id="qs-settings-btn" title="Open Settings" data-icon="settings"></button>
+    </div>
+  </section>
+
+  <!-- Notification & Calendar Center -->
+  <section id="notification-center" class="flyout notification-center hidden" aria-label="Notifications and calendar">
+    <div class="nc-panel nc-notifications">
+      <div class="nc-header">
+        <strong>Notifications</strong>
+        <button id="nc-clear-btn" type="button" class="text-btn">Clear all</button>
+      </div>
+      <div id="nc-list" class="nc-list"></div>
+    </div>
+    <div class="nc-panel nc-calendar">
+      <div class="nc-header">
+        <strong id="nc-cal-month">December 2026</strong>
+        <div class="nc-cal-nav">
+          <button type="button" class="icon-btn-sm" id="nc-cal-prev" data-icon="chevron-left"></button>
+          <button type="button" class="icon-btn-sm" id="nc-cal-next" data-icon="chevron-right"></button>
+        </div>
+      </div>
+      <div id="nc-cal-grid" class="mini-cal-grid"></div>
+    </div>
+  </section>
+
+  <!-- Taskbar -->
+  <footer id="taskbar" class="taskbar align-center" role="toolbar" aria-label="Taskbar">
+    <div class="taskbar-left">
+      <button id="chaos-pill-btn" class="taskbar-chaos-pill" type="button" title="Open Chaos Center">
+        <span class="chaos-dot"></span>
+        <span id="chaos-pill-label">LV 1</span>
+      </button>
+    </div>
+
+    <div id="taskbar-center" class="taskbar-center">
+      <button id="start-btn" class="taskbar-btn start-btn" type="button" title="Start">
+        <span class="win-logo" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </span>
+      </button>
+      <button id="search-btn" class="taskbar-btn" type="button" title="Search" data-icon="search"></button>
+      <div id="taskbar-apps" class="taskbar-apps"></div>
+    </div>
+
+    <div class="taskbar-right">
+      <button id="tray-btn" class="tray-btn" type="button" title="Quick settings">
+        <span data-icon="wifi"></span>
+        <span data-icon="volume-2"></span>
+        <span data-icon="battery-charging"></span>
+      </button>
+      <button id="clock-btn" class="clock-btn" type="button" title="Notifications and calendar">
+        <span id="taskbar-time">10:00</span>
+        <span id="taskbar-date">12/20/2026</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Context Menu -->
+  <div id="context-menu" class="context-menu hidden" role="menu"></div>
+
+  <!-- Snap Preview Overlay -->
+  <div id="snap-preview" class="snap-preview hidden"></div>
+
+  <!-- Modal / Properties Dialog -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div id="modal-dialog" class="modal-dialog" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- Fake Lag Cursor -->
+  <div id="fake-cursor" class="fake-cursor hidden" aria-hidden="true"></div>
+
+  <!-- Full-Screen Overlays (Boot, Power, BSOD, Fake Update, Glitch) -->
+  <div id="boot-screen" class="fullscreen-overlay boot-screen">
+    <div class="boot-logo">
+      <i></i><i></i><i></i><i></i>
+    </div>
+    <div class="boot-title">ChaosOS 11</div>
+    <div class="spinner"></div>
+    <p id="boot-status" class="boot-status">Preparing questionable decisions...</p>
+  </div>
+
+  <div id="bsod-screen" class="fullscreen-overlay bsod-screen hidden" role="alertdialog" aria-label="Blue Screen of Death">
+    <div class="bsod-inner">
+      <div class="bsod-face">:(</div>
+      <h1>Your PC ran into a hilarious problem and needs a dramatic pause. We're just collecting some chaos info, and then we'll restart for you.</h1>
+      <p class="bsod-progress"><span id="bsod-percent">0</span>% complete</p>
+      <div class="bsod-meta">
+        <div class="bsod-qr" aria-hidden="true"></div>
+        <div>
+          <p>For more information about this issue and possible fixes, visit https://chaosos.local/stopcode</p>
+          <p>If you call a support person, give them this info:</p>
+          <p>Stop code: <strong id="bsod-code">TOO_MUCH_VIBES_EXCEPTION</strong></p>
+        </div>
+      </div>
+      <button id="bsod-exit-btn" type="button" class="bsod-btn">Okay fine, take me back</button>
+    </div>
+  </div>
+
+  <div id="update-screen" class="fullscreen-overlay update-screen hidden">
+    <div class="spinner large"></div>
+    <h2>Working on updates</h2>
+    <p id="update-percent">12% complete</p>
+    <p class="update-sub">Don't turn off your PC. This will take approximately 3 business days.</p>
+    <button id="update-skip-btn" type="button" class="ghost-overlay-btn">Skip (I'm impatient)</button>
+  </div>
+
+  <div id="power-screen" class="fullscreen-overlay power-screen hidden">
+    <div id="power-screen-content" class="power-screen-content"></div>
+  </div>
+
+  <div id="glitch-overlay" class="glitch-overlay hidden" aria-hidden="true"></div>
+
+  <!-- Brightness Overlay -->
+  <div id="brightness-overlay" class="brightness-overlay" aria-hidden="true"></div>
+
+  <!-- Modular JavaScript -->
+  <script src="{{ url_for('static', filename='js/icons.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/sound.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/state.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/window-manager.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/taskbar.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/desktop.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/apps.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/chaos.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
